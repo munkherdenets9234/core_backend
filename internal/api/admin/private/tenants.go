@@ -119,6 +119,20 @@ func (h *tenantsController) UpdateDomain(c *gin.Context) error {
 	return nil
 }
 
+func (h *tenantsController) UpdateGooglePlace(c *gin.Context) error {
+	var body struct {
+		PlaceID string `json:"place_id"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		return apierr.BadRequest(err.Error())
+	}
+	if err := h.svc.UpdateGooglePlace(c.Request.Context(), c.Param("id"), body.PlaceID); err != nil {
+		return err
+	}
+	response.OK(c, gin.H{"updated": true})
+	return nil
+}
+
 func (h *tenantsController) UpdateHosts(c *gin.Context) error {
 	var body struct {
 		Hosts []string `json:"hosts"`

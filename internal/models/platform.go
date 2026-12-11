@@ -43,6 +43,11 @@ type Tenant struct {
 	// Domain, when set, binds the tenant's API key to one origin.
 	Domain string `bson:"domain,omitempty" json:"domain,omitempty"`
 
+	// GooglePlaceID, when set, is the tenant's Google Maps place. Product
+	// services use it to show the review link, rating and map; empty means
+	// those are off. Format-checked on write, see TenantService.UpdateGooglePlace.
+	GooglePlaceID string `bson:"google_place_id,omitempty" json:"google_place_id,omitempty"`
+
 	// Hosts are the public site hostnames a product maps to this tenant
 	// (a visitor arriving on tower.example.com is this tenant's visitor).
 	// Deliberately separate from Domain, which binds the API key to an origin:

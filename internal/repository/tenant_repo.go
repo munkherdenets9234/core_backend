@@ -95,6 +95,25 @@ func (r *TenantRepo) UpdateDomain(ctx context.Context, id primitive.ObjectID, do
 	return r.update(ctx, id, bson.M{"domain": domain})
 }
 
+// UpdateGooglePlace sets the place id, or unsets the field when it is empty so
+// a cleared value leaves no empty string behind.
+func (r *TenantRepo) UpdateGooglePlace(ctx context.Context, id primitive.ObjectID, placeID string) error {
+	if placeID != "" {
+		return r.update(ctx, id, bson.M{"google_place_id": placeID})
+	}
+	res, err := r.col.UpdateOne(ctx, bson.M{"_id": id}, bson.M{
+		"$unset": bson.M{"google_place_id": ""},
+		"$set":   bson.M{"updated_at": time.Now()},
+	})
+	if err != nil {
+		return err
+	}
+	if res.MatchedCount == 0 {
+		return mongo.ErrNoDocuments
+	}
+	return nil
+}
+
 // RotateAPIKey replaces the stored hash. The previous key stops working the
 // moment this returns; there is deliberately no grace period, because a
 // rotation is usually a response to a leak and a leaked key that keeps

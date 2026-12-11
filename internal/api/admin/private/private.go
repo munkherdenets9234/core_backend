@@ -66,6 +66,7 @@ func Register(base *gin.RouterGroup, d Deps) {
 	t.PUT("/:id/status", tenants.UpdateStatus)
 	t.PUT("/:id/domain", tenants.UpdateDomain)
 	t.PUT("/:id/hosts", tenants.UpdateHosts)
+	t.PUT("/:id/google-place", tenants.UpdateGooglePlace)
 	t.POST("/:id/rotate-key", tenants.RotateAPIKey)
 	// The subscription lives under the tenant it belongs to: there is one
 	// per tenant, so it is a property of the tenant rather than a collection

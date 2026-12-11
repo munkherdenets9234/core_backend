@@ -150,6 +150,9 @@ type TenantIdentity struct {
 	Status   string             `json:"status"`
 	Domain   string             `json:"domain"`
 	Hosts    []string           `json:"hosts"`
+
+	// GooglePlaceID is omitted when the tenant has none set.
+	GooglePlaceID string `json:"google_place_id,omitempty"`
 }
 
 // ResolveByAPIKey maps a raw tenant API key to the tenant's identity.
@@ -179,6 +182,8 @@ func (s *EntitlementService) ResolveByAPIKey(ctx context.Context, rawKey string)
 		Status:   status,
 		Domain:   t.Domain,
 		Hosts:    hosts,
+
+		GooglePlaceID: t.GooglePlaceID,
 	}, nil
 }
 

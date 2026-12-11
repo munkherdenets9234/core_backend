@@ -164,6 +164,37 @@ func (s *TenantService) UpdateDomain(ctx context.Context, idStr, domain string) 
 	return nil
 }
 
+// googlePlacePattern is the shape of a Google Place ID: URL-safe base64-like
+// characters. Rejected, never rewritten, when it does not fit.
+var googlePlacePattern = regexp.MustCompile(`^[A-Za-z0-9_-]{10,200}$`)
+
+type googlePlaceStore interface {
+	UpdateGooglePlace(ctx context.Context, id primitive.ObjectID, placeID string) error
+}
+
+// UpdateGooglePlace sets the tenant's Google Place ID. Empty clears it.
+func (s *TenantService) UpdateGooglePlace(ctx context.Context, idStr, placeID string) error {
+	id, err := primitive.ObjectIDFromHex(idStr)
+	if err != nil {
+		return apierr.BadRequest("invalid tenant id")
+	}
+	return setGooglePlace(ctx, s.repo, id, placeID)
+}
+
+func setGooglePlace(ctx context.Context, st googlePlaceStore, id primitive.ObjectID, placeID string) error {
+	placeID = strings.TrimSpace(placeID)
+	if placeID != "" && !googlePlacePattern.MatchString(placeID) {
+		return apierr.BadRequest("place id must be 10 to 200 letters, digits, hyphens or underscores")
+	}
+	if err := st.UpdateGooglePlace(ctx, id, placeID); err != nil {
+		if errors.Is(err, mongo.ErrNoDocuments) {
+			return apierr.NotFound("tenant").In(apierr.DomainTenant)
+		}
+		return apierr.Internal(err)
+	}
+	return nil
+}
+
 // RotateAPIKey issues a new key and invalidates the old one immediately.
 func (s *TenantService) RotateAPIKey(ctx context.Context, idStr string) (string, error) {
 	id, err := primitive.ObjectIDFromHex(idStr)

@@ -504,6 +504,45 @@
         }
       }
     },
+    "/api/v1/admin/tenants/{id}/google-place": {
+      "put": {
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "updateTenantGooglePlace",
+        "summary": "Set or clear a tenant's Google Place ID",
+        "description": "Optional. Product services receive it as `google_place_id` from the tenant resolve call and use it for the Google review link, rating and map; empty means those are off. Must be 10 to 200 letters, digits, hyphens or underscores. An empty string clears it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ObjectId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGooglePlaceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Updated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
     "/api/v1/admin/tenants/{id}/rotate-key": {
       "post": {
         "tags": [
@@ -5461,6 +5500,15 @@
           }
         }
       },
+      "UpdateGooglePlaceRequest": {
+        "type": "object",
+        "properties": {
+          "place_id": {
+            "type": "string",
+            "description": "Google Place ID, 10 to 200 letters, digits, hyphens or underscores. An empty string clears it."
+          }
+        }
+      },
       "UpdateHostsRequest": {
         "type": "object",
         "properties": {
@@ -5829,6 +5877,10 @@
               "type": "string"
             },
             "description": "Public site hostnames mapped to the tenant; an empty array when none."
+          },
+          "google_place_id": {
+            "type": "string",
+            "description": "The tenant's Google Place ID; omitted when none is set."
           }
         }
       },
